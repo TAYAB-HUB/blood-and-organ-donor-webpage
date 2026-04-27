@@ -53,7 +53,6 @@ function App() {
           </div>
         </div>
       </nav>
-
       {/* Hero Section */}
       <header className="relative py-16 md:py-24 overflow-visible">
         {/* Background decorations */}
