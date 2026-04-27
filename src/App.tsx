@@ -3,6 +3,7 @@ import { Heart, Droplets, Users, PhoneCall, ShieldCheck, MapPin, Search as Searc
 import { RegistrationForm } from './components/RegistrationForm';
 import { SearchSection } from './components/SearchSection';
 import { motion } from 'framer-motion';
+import OfflineDetector from './components/OfflineDetector';
 
 const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const organs = ['Kidney', 'Liver', 'Heart', 'Cornea', 'Lungs'];
@@ -22,7 +23,8 @@ function App() {
   const [activeTab, setActiveTab] = React.useState<'donate' | 'find'>('find');
 
   return (
-    <div className="min-h-screen bg-gray-50 text-slate-900 font-sans">
+    <OfflineDetector>
+      <div className="min-h-screen bg-gray-50 text-slate-900 font-sans">
       {/* Header */}
       <nav className="bg-white/80 backdrop-blur-lg border-b border-gray-100 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -51,7 +53,6 @@ function App() {
           </div>
         </div>
       </nav>
-
       {/* Hero Section */}
       <header className="relative py-16 md:py-24 overflow-visible">
         {/* Background decorations */}
@@ -435,6 +436,7 @@ function App() {
         </div>
       </footer>
     </div>
+    </OfflineDetector>
   );
 }
 
