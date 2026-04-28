@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifeConnect | Blood & Organ Donor Registry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:#f9fafb;color:#1e293b;min-height:100vh;-webkit-font-smoothing:antialiased}
+    a{text-decoration:none;color:inherit}
+    button{cursor:pointer;border:none;font-family:inherit}
+    input,select{font-family:inherit}
+    ul{list-style:none}
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeInLeft{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes fadeInRight{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes scaleIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+    @keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes ping{75%,100%{transform:scale(2);opacity:0}}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    @keyframes fadeInModal{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+    @keyframes overlayIn{from{opacity:0}to{opacity:1}}
+    @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+    .animate-fade-in-up{animation:fadeInUp .7s ease forwards}
+    .animate-fade-in-left{animation:fadeInLeft .8s ease forwards}
+    .animate-fade-in-right{animation:fadeInRight .9s ease forwards}
+    .animate-scale-in{animation:scaleIn .5s ease forwards}
+    .delay-1{animation-delay:.1s}.delay-2{animation-delay:.2s}.delay-3{animation-delay:.3s}
+    .delay-4{animation-delay:.4s}.delay-5{animation-delay:.5s}.delay-6{animation-delay:.6s}
+    .delay-7{animation-delay:.7s}.delay-8{animation-delay:.8s}.delay-9{animation-delay:.9s}
+    .delay-10{animation-delay:1s}.delay-11{animation-delay:1.1s}
+    .opacity-0-start{opacity:0}
+
+    /* ===== AUTH MODAL ===== */
+    .auth-overlay{
+      position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);
+      z-index:1000;display:none;align-items:center;justify-content:center;padding:16px;
+    }
+    .auth-overlay.show{display:flex;animation:overlayIn .25s ease}
+    .auth-modal{
+      background:white;border-radius:24px;width:100%;max-width:440px;
+      box-shadow:0 24px 80px rgba(0,0,0,.18);overflow:hidden;position:relative;
+      animation:fadeInModal .35s ease;
+    }
+    .auth-modal-header{
+      background:linear-gradient(135deg,#dc2626,#ef4444);padding:28px 32px 24px;
+      text-align:center;color:white;
+    }
+    .auth-modal-header .logo-row{
+      display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;
+    }
+    .auth-modal-header .logo-row svg{width:24px;height:24px;fill:white}
+    .auth-modal-header .logo-row span{font-size:18px;font-weight:900;letter-spacing:-.5px}
+    .auth-modal-header p{font-size:14px;opacity:.9;font-weight:500}
+    .auth-close{
+      position:absolute;top:16px;right:16px;background:rgba(255,255,255,.2);
+      border-radius:50%;width:32px;height:32px;display:flex;align-items:center;
+      justify-content:center;color:white;transition:background .2s;
+    }
+    .auth-close:hover{background:rgba(255,255,255,.35)}
+    .auth-close svg{width:18px;height:18px}
+    .auth-body{padding:28px 32px 32px}
+    .auth-tabs{
+      display:flex;background:#f3f4f6;border-radius:12px;padding:4px;margin-bottom:24px;
+    }
+    .auth-tab{
+      flex:1;padding:10px;border-radius:10px;font-weight:700;font-size:14px;
+      text-align:center;transition:all .25s;color:#6b7280;background:transparent;
+    }
+    .auth-tab.active{background:white;color:#111827;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+    .auth-form{display:none}
+    .auth-form.active{display:block;animation:fadeInUp .3s ease}
+    .auth-field{margin-bottom:16px}
+    .auth-field label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px}
+    .auth-input-wrap{
+      position:relative;display:flex;align-items:center;border:1.5px solid #e5e7eb;
+      border-radius:12px;transition:all .2s;background:white;
+    }
+    .auth-input-wrap:focus-within{border-color:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.1)}
+    .auth-input-wrap .field-icon{
+      position:absolute;left:14px;width:18px;height:18px;color:#9ca3af;pointer-events:none;
+    }
+    .auth-input-wrap input{
+      width:100%;padding:12px 14px 12px 42px;border:none;background:transparent;
+      font-size:14px;outline:none;border-radius:12px;
+    }
+    .auth-input-wrap .toggle-pw{
+      position:absolute;right:12px;background:none;padding:4px;color:#9ca3af;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .auth-input-wrap .toggle-pw svg{width:18px;height:18px}
+    .auth-input-wrap .toggle-pw:hover{color:#6b7280}
+    .auth-error{
+      color:#ef4444;font-size:12px;margin-top:4px;display:none;font-weight:500;
+    }
+    .auth-error.show{display:block;animation:shake .4s ease}
+
+    .auth-options{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+    .auth-remember{display:flex;align-items:center;gap:6px;font-size:13px;color:#6b7280}
+    .auth-remember input{width:16px;height:16px;accent-color:#ef4444;cursor:pointer;border-radius:4px}
+    .auth-forgot{font-size:13px;color:#ef4444;font-weight:600;transition:color .2s}
+    .auth-forgot:hover{color:#b91c1c}
+
+    .btn-auth-submit{
+      width:100%;padding:14px;border-radius:12px;font-weight:700;font-size:15px;
+      color:white;background:linear-gradient(135deg,#dc2626,#ef4444);
+      transition:all .2s;box-shadow:0 4px 14px rgba(239,68,68,.3);
+      display:flex;align-items:center;justify-content:center;gap:8px;
+    }
+    .btn-auth-submit:hover{background:linear-gradient(135deg,#b91c1c,#dc2626);transform:translateY(-1px)}
+    .btn-auth-submit svg{width:18px;height:18px}
+
+    .auth-divider{
+      display:flex;align-items:center;gap:12px;margin:20px 0;
+      color:#9ca3af;font-size:12px;font-weight:500;
+    }
+    .auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:#e5e7eb}
+
+    .auth-social{display:flex;gap:12px}
+    .auth-social-btn{
+      flex:1;padding:11px;border-radius:12px;border:1.5px solid #e5e7eb;
+      background:white;display:flex;align-items:center;justify-content:center;
+      gap:8px;font-size:13px;font-weight:600;color:#374151;transition:all .2s;
+    }
+    .auth-social-btn:hover{border-color:#d1d5db;background:#f9fafb}
+    .auth-social-btn svg{width:18px;height:18px}
+
+    .auth-footer{text-align:center;margin-top:20px;font-size:13px;color:#6b7280}
+    .auth-footer a{color:#ef4444;font-weight:600;cursor:pointer}
+    .auth-footer a:hover{color:#b91c1c}
+
+    /* User logged-in badge */
+    .user-badge{
+      display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;
+      background:#fef2f2;border-radius:9999px;cursor:pointer;transition:all .2s;
+    }
+    .user-badge:hover{background:#fee2e2}
+    .user-avatar{
+      width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#ef4444,#dc2626);
+      display:flex;align-items:center;justify-content:center;
+      color:white;font-size:12px;font-weight:800;
+    }
+    .user-badge span{font-size:13px;font-weight:600;color:#1f2937}
+    .user-badge .logout-icon{width:16px;height:16px;color:#6b7280;margin-left:4px}
+
+    /* ===== NAVBAR ===== */
+    .navbar{
+      background:rgba(255,255,255,.85);backdrop-filter:blur(16px);
+      border-bottom:1px solid #f1f5f9;position:sticky;top:0;z-index:100;
+    }
+    .navbar-inner{
+      max-width:1280px;margin:0 auto;padding:0 24px;
+      display:flex;justify-content:space-between;align-items:center;height:72px;
+    }
+    .logo-group{display:flex;align-items:center;gap:12px}
+    .logo-icon{
+      background:linear-gradient(135deg,#ef4444,#b91c1c);padding:10px;
+      border-radius:12px;box-shadow:0 4px 12px rgba(239,68,68,.25);
+      display:flex;align-items:center;justify-content:center;
+    }
+    .logo-icon svg{width:22px;height:22px;fill:white}
+    .logo-text h1{font-size:18px;font-weight:900;line-height:1;color:#111827}
+    .logo-text h1 span{color:#dc2626}
+    .logo-text p{font-size:9px;color:#9ca3af;text-transform:uppercase;letter-spacing:2px;font-weight:700}
+    .nav-links{display:flex;align-items:center;gap:24px}
+    .nav-links a{font-size:14px;font-weight:600;color:#6b7280;transition:color .2s}
+    .nav-links a:hover{color:#dc2626}
+    .btn-nav-login{
+      background:white;border:1.5px solid #e5e7eb;color:#374151;padding:8px 20px;
+      border-radius:10px;font-weight:600;font-size:13px;transition:all .2s;
+      display:flex;align-items:center;gap:6px;
+    }
+    .btn-nav-login svg{width:16px;height:16px}
+    .btn-nav-login:hover{border-color:#fecaca;color:#dc2626}
+    .btn-emergency{
+      background:#dc2626;color:white;padding:8px 20px;border-radius:10px;
+      font-weight:700;font-size:13px;transition:background .2s;
+      box-shadow:0 4px 12px rgba(239,68,68,.25);
+    }
+    .btn-emergency:hover{background:#b91c1c}
+    .mobile-menu-btn{display:none;background:none;padding:8px}
+    .mobile-menu-btn svg{width:28px;height:28px;color:#374151}
+    @media(max-width:768px){
+      .nav-links{display:none}
+      .mobile-menu-btn{display:block}
+    }
+
+    /* ===== HERO ===== */
+    .hero{position:relative;padding:56px 0 72px;overflow:visible}
+    .hero-bg-1{position:absolute;top:0;right:0;width:40%;height:100%;background:linear-gradient(to bottom left,#fef2f2,transparent);border-radius:0 0 0 100px;z-index:-1}
+    .hero-bg-2{position:absolute;top:80px;left:40px;width:288px;height:288px;background:rgba(254,226,226,.3);border-radius:50%;filter:blur(48px);z-index:-1}
+    .hero-bg-3{position:absolute;bottom:40px;right:80px;width:384px;height:384px;background:rgba(239,246,255,.5);border-radius:50%;filter:blur(48px);z-index:-1}
+    .hero-inner{max-width:1280px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+    @media(max-width:1024px){.hero-inner{grid-template-columns:1fr;gap:40px}.hero-bg-1{display:none}}
+    .hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;background:#fef2f2;color:#b91c1c;border-radius:9999px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:24px}
+    .hero-badge svg{width:14px;height:14px}
+    .hero-title{font-size:clamp(36px,5.5vw,66px);font-weight:900;color:#111827;line-height:1.05;margin-bottom:28px}
+    .hero-title .gradient-text{background:linear-gradient(to right,#dc2626,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .hero-desc{font-size:17px;color:#9ca3af;margin-bottom:36px;max-width:520px;line-height:1.7}
+    .hero-buttons{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:36px}
+    .btn-primary{background:linear-gradient(to right,#dc2626,#ef4444);color:white;padding:14px 28px;border-radius:14px;font-weight:700;font-size:15px;transition:all .3s;box-shadow:0 8px 24px rgba(239,68,68,.3);display:inline-flex;align-items:center;gap:8px}
+    .btn-primary:hover{background:linear-gradient(to right,#b91c1c,#dc2626);transform:translateY(-1px)}
+    .btn-primary svg{width:18px;height:18px}
+    .btn-secondary{background:white;color:#111827;border:2px solid #f3f4f6;padding:14px 28px;border-radius:14px;font-weight:700;font-size:15px;transition:all .3s;display:inline-flex;align-items:center;gap:8px}
+    .btn-secondary:hover{border-color:#fecaca;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+    .btn-secondary svg{width:18px;height:18px}
+    .trust-badges{display:flex;flex-wrap:wrap;align-items:center;gap:20px;font-size:13px;color:#9ca3af;font-weight:500}
+    .trust-badges span{display:flex;align-items:center;gap:6px}
+    .trust-badges svg{width:16px;height:16px}
+
+    /* Hero Card */
+    .hero-card-wrap{position:relative;margin-top:32px}
+    @media(min-width:1025px){.hero-card-wrap{margin-top:0}}
+    .hero-card{position:relative;z-index:10;background:white;border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.08);border:1px solid #f3f4f6;padding:28px;overflow:visible}
+    .card-section-label{font-size:10px;color:#9ca3af;font-weight:700;text-transform:uppercase;letter-spacing:2px;margin-bottom:14px}
+    .blood-badges,.organ-badges{display:flex;flex-wrap:wrap;gap:8px}
+    .blood-badge,.organ-badge{padding:7px 12px;border-radius:10px;font-size:12px;font-weight:700;border:2px solid #f3f4f6;background:#f9fafb;color:#374151;transition:all .2s;display:inline-flex;align-items:center;gap:4px}
+    .blood-badge svg,.organ-badge svg{width:11px;height:11px}
+    .blood-badge:hover,.organ-badge:hover{border-color:#fecaca}
+    .blood-badge.highlight{background:#dc2626;color:white;border-color:#dc2626;box-shadow:0 4px 12px rgba(239,68,68,.3)}
+    .blood-badge.soft{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+    .organ-badge.soft-blue{background:#eff6ff;color:#2563eb;border-color:#bfdbfe}
+    .card-divider{border:none;border-top:2px dashed #f3f4f6;margin:20px 0}
+    .active-donors-bar{display:flex;align-items:center;justify-content:space-between}
+    .donors-left{display:flex;align-items:center;gap:12px}
+    .avatar-stack{display:flex}
+    .avatar-circle{width:40px;height:40px;border-radius:50%;border:3px solid white;display:flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:900;margin-left:-10px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+    .avatar-circle:first-child{margin-left:0}
+    .avatar-circle.red{background:#ef4444}.avatar-circle.blue{background:#3b82f6}
+    .avatar-circle.green{background:#22c55e}.avatar-circle.purple{background:#a855f7}
+    .donors-info p:first-child{font-size:13px;font-weight:700;color:#111827}
+    .donors-info p:last-child{font-size:9px;color:#9ca3af;font-weight:600;text-transform:uppercase;letter-spacing:1.5px}
+    .live-indicator{display:flex;align-items:center;gap:4px;color:#22c55e}
+    .live-dot{position:relative;width:10px;height:10px}
+    .live-dot-ping{position:absolute;inset:0;border-radius:50%;background:#4ade80;opacity:.75;animation:ping 1.5s cubic-bezier(0,0,.2,1) infinite}
+    .live-dot-solid{position:relative;width:10px;height:10px;border-radius:50%;background:#22c55e}
+    .live-indicator span:last-child{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px}
+    .float-badge-urgent{position:absolute;top:-20px;right:-12px;background:white;padding:14px 18px;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.1);border:1px solid #fecaca;display:flex;align-items:center;gap:10px;z-index:20;animation:float 3s ease-in-out infinite}
+    .float-badge-matched{position:absolute;bottom:-16px;left:-12px;background:white;padding:14px 18px;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.1);border:1px solid #bbf7d0;display:flex;align-items:center;gap:10px;z-index:20;animation:float 3s ease-in-out infinite 1.5s}
+    .float-icon{padding:10px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+    .float-icon svg{width:18px;height:18px}
+    .float-icon.red{background:#fef2f2;color:#dc2626}.float-icon.green{background:#f0fdf4;color:#16a34a}
+    .float-badge-text p:first-child{font-size:9px;color:#9ca3af;font-weight:700;text-transform:uppercase;letter-spacing:1.5px}
+    .float-badge-text p:last-child{font-size:14px;font-weight:900;color:#111827}
+    .red-ping-dot{position:relative;width:10px;height:10px;margin-left:4px}
+    .red-ping-dot .ping{background:#f87171;animation:ping 1.5s cubic-bezier(0,0,.2,1) infinite}
+    .red-ping-dot .solid{background:#ef4444}
+    .red-ping-dot .ping,.red-ping-dot .solid{position:absolute;inset:0;border-radius:50%}
+    .red-ping-dot .solid{position:relative;width:10px;height:10px}
+    @media(max-width:768px){.float-badge-urgent{right:-4px;top:-16px;padding:10px 14px}.float-badge-matched{left:-4px;bottom:-12px;padding:10px 14px}}
+
+    /* ===== STATS ===== */
+    .stats-section{padding:72px 0;background:white;position:relative;overflow:hidden}
+    .stats-section::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(254,226,226,.3),transparent 70%)}
+    .stats-inner{max-width:1280px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+    .section-header{text-align:center;margin-bottom:48px}
+    .section-label{font-size:11px;color:#ef4444;font-weight:700;text-transform:uppercase;letter-spacing:3px;margin-bottom:8px}
+    .section-title{font-size:clamp(24px,4vw,34px);font-weight:900;color:#111827}
+    .section-subtitle{font-size:14px;color:#9ca3af;max-width:600px;margin:12px auto 0;line-height:1.6}
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+    @media(max-width:768px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+    .stat-card{text-align:center;padding:28px;border-radius:20px;border:1px solid;transition:box-shadow .3s;opacity:0}
+    .stat-card:hover{box-shadow:0 8px 30px rgba(0,0,0,.08)}
+    .stat-card.red{background:#fef2f2;border-color:#fecaca}.stat-card.rose{background:#fff1f2;border-color:#fecdd3}
+    .stat-card.blue{background:#eff6ff;border-color:#bfdbfe}.stat-card.emerald{background:#ecfdf5;border-color:#a7f3d0}
+    .stat-icon{display:inline-flex;padding:14px;border-radius:14px;background:white;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+    .stat-icon svg{width:22px;height:22px}
+    .stat-icon.red svg{color:#dc2626}.stat-icon.rose svg{color:#f43f5e}.stat-icon.blue svg{color:#2563eb}.stat-icon.emerald svg{color:#059669}
+    .stat-value{font-size:clamp(26px,4vw,34px);font-weight:900;color:#111827;margin-bottom:4px}
+    .stat-label{font-size:10px;color:#6b7280;font-weight:700;text-transform:uppercase;letter-spacing:1.5px}
+
+    /* ===== ACTION ===== */
+    .action-section{padding:80px 0;background:#f9fafb}
+    .action-inner{max-width:960px;margin:0 auto;padding:0 24px}
+    .action-header{text-align:center;margin-bottom:48px}
+    .action-header h2{font-size:clamp(24px,4vw,36px);font-weight:900;color:#111827;margin-bottom:16px}
+    .tab-switcher{display:inline-flex;background:white;padding:4px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.04);border:1px solid #f3f4f6}
+    .tab-btn{padding:10px 28px;border-radius:10px;font-weight:700;font-size:14px;transition:all .3s;color:#9ca3af;background:transparent}
+    .tab-btn:hover{color:#374151}
+    .tab-btn.active{background:#dc2626;color:white;box-shadow:0 4px 12px rgba(239,68,68,.25)}
+    .tab-content{display:none}.tab-content.active{display:block;animation:fadeInUp .5s ease}
+
+    /* Search */
+    .search-card{background:white;padding:28px;border-radius:20px;box-shadow:0 8px 30px rgba(0,0,0,.06);border:1px solid #f3f4f6}
+    .search-card h2{font-size:22px;font-weight:700;color:#1f2937;margin-bottom:20px}
+    .search-form{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    @media(max-width:768px){.search-form{grid-template-columns:1fr}}
+    .form-group{display:flex;flex-direction:column;gap:4px}
+    .form-group label{font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase}
+    .form-group select,.form-group input{width:100%;padding:11px 14px;background:#f9fafb;border:none;border-radius:10px;font-size:14px;outline:none;transition:box-shadow .2s}
+    .form-group select:focus,.form-group input:focus{box-shadow:0 0 0 3px rgba(239,68,68,.15)}
+    .location-input-wrap{position:relative}
+    .location-input-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:#9ca3af}
+    .location-input-wrap input{padding-left:38px}
+    .search-btn-wrap{display:flex;align-items:flex-end}
+    .btn-search{width:100%;background:#dc2626;color:white;padding:11px;border-radius:10px;font-weight:700;font-size:14px;transition:background .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+    .btn-search:hover{background:#b91c1c}
+    .btn-search svg{width:18px;height:18px}
+    .search-results{margin-top:28px}
+    .no-results{text-align:center;padding:40px;background:#f9fafb;border-radius:16px;border:2px dashed #e5e7eb;color:#6b7280;display:none}
+    .results-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    @media(max-width:768px){.results-grid{grid-template-columns:1fr}}
+    .result-card{background:white;padding:20px;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.05);border:1px solid #f3f4f6;display:flex;align-items:flex-start;justify-content:space-between;animation:fadeInUp .4s ease forwards;opacity:0}
+    .result-left{display:flex;gap:14px}
+    .result-type-icon{padding:10px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+    .result-type-icon svg{width:22px;height:22px}
+    .result-type-icon.blood{background:#fef2f2;color:#dc2626}.result-type-icon.organ{background:#eff6ff;color:#2563eb}
+    .result-name{font-weight:700;color:#1f2937;font-size:16px}
+    .result-location{display:flex;align-items:center;gap:4px;color:#6b7280;font-size:12px;margin-top:2px}
+    .result-location svg{width:12px;height:12px}
+    .result-group{display:inline-block;margin-top:6px;padding:3px 10px;background:#f3f4f6;color:#374151;border-radius:9999px;font-size:11px;font-weight:700}
+    .btn-call{background:#22c55e;color:white;padding:10px;border-radius:50%;transition:background .2s;box-shadow:0 4px 12px rgba(34,197,94,.2);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+    .btn-call:hover{background:#16a34a}
+    .btn-call svg{width:18px;height:18px}
+
+    /* Registration */
+    .reg-card{background:white;padding:28px;border-radius:20px;box-shadow:0 8px 30px rgba(0,0,0,.06);border:1px solid #f3f4f6}
+    .reg-header h2{font-size:22px;font-weight:700;color:#1f2937}
+    .reg-header p{color:#6b7280;margin-top:4px;font-size:14px}
+    .progress-bar{display:flex;gap:8px;margin-top:14px;margin-bottom:28px}
+    .progress-step{height:6px;flex:1;border-radius:9999px;background:#f3f4f6;transition:background .3s}
+    .progress-step.active{background:#ef4444}
+    .form-step{display:none}.form-step.active{display:block;animation:slideIn .4s ease}
+    .donation-type-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+    .donation-type-btn{padding:18px;border-radius:12px;border:2px solid #e5e7eb;display:flex;flex-direction:column;align-items:center;gap:8px;transition:all .2s;background:white;cursor:pointer}
+    .donation-type-btn:hover{border-color:#fecaca}
+    .donation-type-btn.selected{border-color:#ef4444;background:#fef2f2;color:#b91c1c}
+    .donation-type-btn svg{width:26px;height:26px;color:#9ca3af}
+    .donation-type-btn.selected svg{color:#ef4444}
+    .donation-type-btn span{font-weight:600;font-size:14px}
+    .form-input-group{margin-bottom:14px}
+    .form-input-group label{display:block;font-size:13px;font-weight:500;color:#374151;margin-bottom:4px}
+    .form-input-group input,.form-input-group select{width:100%;padding:11px 14px;border:1px solid #d1d5db;border-radius:10px;font-size:14px;outline:none;transition:all .2s}
+    .form-input-group input:focus,.form-input-group select:focus{border-color:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.1)}
+    .form-error{color:#ef4444;font-size:12px;margin-top:4px;display:none}
+    .btn-next{width:100%;background:#dc2626;color:white;padding:13px;border-radius:10px;font-weight:700;font-size:14px;transition:background .2s;box-shadow:0 4px 12px rgba(239,68,68,.25);margin-top:8px}
+    .btn-next:hover{background:#b91c1c}
+    .btn-back{flex:1;border:1px solid #d1d5db;color:#6b7280;padding:13px;border-radius:10px;font-weight:700;font-size:14px;background:white;transition:background .2s}
+    .btn-back:hover{background:#f9fafb}
+    .form-btn-row{display:flex;gap:14px;margin-top:8px}.form-btn-row .btn-next{flex:2}
+    .success-card{background:white;padding:40px 28px;border-radius:20px;box-shadow:0 8px 30px rgba(0,0,0,.06);text-align:center;display:none}
+    .success-card.show{display:block;animation:scaleIn .5s ease}
+    .success-icon{width:56px;height:56px;color:#22c55e;margin:0 auto 14px}
+    .success-card h3{font-size:22px;font-weight:700;color:#1f2937;margin-bottom:8px}
+    .success-card p{color:#6b7280;margin-bottom:20px;font-size:14px}
+    .btn-register-another{background:#dc2626;color:white;padding:10px 24px;border-radius:9999px;font-weight:600;font-size:14px;transition:background .2s}
+    .btn-register-another:hover{background:#b91c1c}
+
+    /* ===== HOW IT WORKS ===== */
+    .how-section{padding:80px 0;background:linear-gradient(to bottom,white,#f9fafb)}
+    .how-inner{max-width:1280px;margin:0 auto;padding:0 24px}
+    .how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+    @media(max-width:768px){.how-grid{grid-template-columns:1fr}}
+    .how-card{position:relative;background:white;padding:28px;border-radius:20px;border:1px solid #f3f4f6;transition:box-shadow .3s;overflow:hidden;opacity:0}
+    .how-card:hover{box-shadow:0 12px 40px rgba(0,0,0,.08)}
+    .how-card-step{position:absolute;top:-20px;right:12px;font-size:90px;font-weight:900;color:#f9fafb;line-height:1;pointer-events:none;transition:color .3s}
+    .how-card:hover .how-card-step{color:#fef2f2}
+    .how-card-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:white;margin-bottom:20px;box-shadow:0 4px 12px rgba(0,0,0,.15);position:relative;z-index:1}
+    .how-card-icon svg{width:22px;height:22px}
+    .how-card-icon.red{background:linear-gradient(135deg,#ef4444,#dc2626)}
+    .how-card-icon.blue{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+    .how-card-icon.green{background:linear-gradient(135deg,#22c55e,#16a34a)}
+    .how-card h3{font-size:18px;font-weight:700;color:#111827;margin-bottom:10px;position:relative;z-index:1}
+    .how-card p{color:#6b7280;line-height:1.6;font-size:13px;position:relative;z-index:1}
+
+    /* ===== CTA ===== */
+    .cta-section{padding:72px 0;background:linear-gradient(to right,#dc2626,#ef4444);position:relative;overflow:hidden}
+    .cta-circle{position:absolute;border:4px solid white;border-radius:50%;opacity:.1}
+    .cta-circle-1{width:160px;height:160px;top:40px;left:40px}
+    .cta-circle-2{width:240px;height:240px;bottom:40px;right:80px}
+    .cta-circle-3{width:320px;height:320px;top:50%;left:50%;transform:translate(-50%,-50%)}
+    .cta-inner{max-width:760px;margin:0 auto;padding:0 24px;text-align:center;position:relative;z-index:1}
+    .cta-inner>svg{width:44px;height:44px;color:rgba(255,255,255,.8);margin:0 auto 20px;display:block}
+    .cta-inner h2{font-size:clamp(26px,4vw,44px);font-weight:900;color:white;margin-bottom:20px;line-height:1.1}
+    .cta-inner p{color:rgba(255,255,255,.8);font-size:17px;margin-bottom:36px;max-width:600px;margin-left:auto;margin-right:auto;line-height:1.6}
+    .btn-cta{display:inline-flex;align-items:center;gap:8px;background:white;color:#dc2626;padding:14px 36px;border-radius:14px;font-weight:700;font-size:16px;transition:all .2s;box-shadow:0 8px 30px rgba(127,29,29,.3)}
+    .btn-cta:hover{background:#f9fafb;transform:translateY(-2px)}
+    .btn-cta svg{width:18px;height:18px}
+
+    /* ===== FOOTER ===== */
+    .footer{background:#030712;color:white;padding:72px 0 0}
+    .footer-inner{max-width:1280px;margin:0 auto;padding:0 24px}
+    .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px;margin-bottom:56px}
+    @media(max-width:768px){.footer-grid{grid-template-columns:1fr}}
+    .footer-brand p{color:#9ca3af;max-width:360px;margin:20px 0 28px;line-height:1.7;font-size:14px}
+    .social-links{display:flex;gap:10px}
+    .social-link{width:38px;height:38px;border-radius:10px;background:#1f2937;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-weight:700;font-size:13px;transition:all .2s}
+    .social-link:hover{background:#dc2626;color:white}
+    .footer-col h4{font-weight:700;margin-bottom:20px;color:#d1d5db;text-transform:uppercase;letter-spacing:2px;font-size:10px}
+    .footer-col ul li{margin-bottom:12px}
+    .footer-col ul li a{color:#9ca3af;font-weight:500;font-size:13px;transition:color .2s;display:flex;align-items:center;gap:8px}
+    .footer-col ul li a:hover{color:#f87171}
+    .footer-col ul li a svg{width:14px;height:14px}
+    .footer-bottom{padding:28px 0;border-top:1px solid rgba(31,41,55,.5);display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;font-size:11px;color:#6b7280;font-weight:500}
+    .footer-bottom-links{display:flex;gap:20px}
+    .footer-bottom-links a{color:#6b7280;transition:color .2s}
+    .footer-bottom-links a:hover{color:white}
+
+    .reveal{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease}
+    .reveal.visible{opacity:1;transform:translateY(0)}
+  </style>
+</head>
+<body>
+
+  <!-- AUTH MODAL -->
+  <div class="auth-overlay" id="authOverlay" onclick="if(event.target===this)closeAuth()">
+    <div class="auth-modal">
+      <div class="auth-modal-header">
+        <div class="logo-row">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span>LIFECONNECT</span>
+        </div>
+        <p id="authHeaderText">Login to your LifeConnect account</p>
+      </div>
+      <button class="auth-close" onclick="closeAuth()">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <div class="auth-body">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="authTabLogin" onclick="switchAuthTab('login')">Login</button>
+          <button class="auth-tab" id="authTabRegister" onclick="switchAuthTab('register')">Register</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div class="auth-form active" id="authLoginForm">
+          <div class="auth-field">
+            <label>Email Address</label>
+            <div class="auth-input-wrap">
+              <svg class="field-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/></svg>
+              <input type="email" id="loginEmail" placeholder="you@example.com" />
+            </div>
+            <p class="auth-error" id="errLoginEmail">Please enter a valid email</p>
+          </div>
+          <div class="auth-field">
+            <label>Password</label>
+            <div class="auth-input-wrap">
+              <svg class="field-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+              <input type="password" id="loginPassword" placeholder="Enter your password" />
+              <button type="button" class="toggle-pw" onclick="togglePw('loginPassword',this)">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </button>
+            </div>
+            <p class="auth-error" id="errLoginPw">Password must be at least 6 characters</p>
+          </div>
+          <div class="auth-options">
+            <label class="auth-remember"><input type="checkbox" checked /> Remember me</label>
+            <a class="auth-forgot" href="#">Forgot password?</a>
+          </div>
+          <button class="btn-auth-submit" onclick="handleLogin()">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
+            Sign In
+          </button>
+          <div class="auth-divider">or continue with</div>
+          <div class="auth-social">
+            <button class="auth-social-btn">
+              <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+              Google
+            </button>
+            <button class="auth-social-btn">
+              <svg viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+              Facebook
+            </button>
+          </div>
+          <div class="auth-footer">Don't have an account? <a onclick="switchAuthTab('register')">Sign up</a></div>
+        </div>
+
+        <!-- REGISTER FORM -->
+        <div class="auth-form" id="authRegisterForm">
+          <div class="auth-field">
+            <label>Full Name</label>
+            <div class="auth-input-wrap">
+              <svg class="field-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+              <input type="text" id="regAuthName" placeholder="John Doe" />
+            </div>
+            <p class="auth-error" id="errRegName">Name must be at least 2 characters</p>
+          </div>
+          <div class="auth-field">
+            <label>Email Address</label>
+            <div class="auth-input-wrap">
+              <svg class="field-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/></svg>
+              <input type="email" id="regAuthEmail" placeholder="you@example.com" />
+            </div>
+            <p class="auth-error" id="errRegEmail">Please enter a valid email</p>
+          </div>
+          <div class="auth-field">
+            <label>Password</label>
+            <div class="auth-input-wrap">
+              <svg class="field-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+              <input type="password" id="regAuthPw" placeholder="Min 6 characters" oninput="document.getElementById('regAuthConfirmPw').value=this.value" />
+              <button type="button" class="toggle-pw" onclick="togglePw('regAuthPw',this)">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </button>
+            </div>
+            <p class="auth-error" id="errRegPw">Password must be at least 6 characters</p>
+          </div>
+          <div class="auth-field">
+            <label>Confirm Password</label>
+            <div class="auth-input-wrap">
+              <svg class="field-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              <input type="password" id="regAuthConfirmPw" placeholder="Re-enter your password" />
+              <button type="button" class="toggle-pw" onclick="togglePw('regAuthConfirmPw',this)">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </button>
+            </div>
+            <p class="auth-error" id="errRegConfirmPw">Passwords do not match</p>
+          </div>
+          <button class="btn-auth-submit" onclick="handleRegister()" style="margin-top:8px">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.766z"/></svg>
+            Create Account
+          </button>
+          <div class="auth-footer" style="margin-top:16px">Already have an account? <a onclick="switchAuthTab('login')">Sign in</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <div class="logo-group">
+        <div class="logo-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        <div class="logo-text">
+          <h1>LIFE<span>CONNECT</span></h1>
+          <p>Blood & Organ Registry</p>
+        </div>
+      </div>
+      <div class="nav-links">
+        <a href="#how-it-works">How it Works</a>
+        <a href="#impact">Our Impact</a>
+        <div id="navAuthArea">
+          <button class="btn-nav-login" onclick="openAuth('login')">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+            Login
+          </button>
+        </div>
+        <button class="btn-emergency" onclick="document.getElementById('action-section').scrollIntoView({behavior:'smooth'})">🚨 Emergency</button>
+      </div>
+      <button class="mobile-menu-btn" onclick="openAuth('login')">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-bg-1"></div><div class="hero-bg-2"></div><div class="hero-bg-3"></div>
+    <div class="hero-inner">
+      <div class="animate-fade-in-left">
+        <div class="hero-badge">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          Saving Lives Every Minute
+        </div>
+        <h1 class="hero-title">Your Small Act, <br/><span class="gradient-text">Their New Beginning.</span></h1>
+        <p class="hero-desc">Connect directly with those in urgent need. Whether it's a rare blood group or a life-saving organ, LifeConnect bridges the gap between donors and requesters instantly.</p>
+        <div class="hero-buttons">
+          <button class="btn-primary" onclick="switchTab('donate');document.getElementById('action-section').scrollIntoView({behavior:'smooth'})">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            Become a Donor
+          </button>
+          <button class="btn-secondary" onclick="switchTab('find');document.getElementById('action-section').scrollIntoView({behavior:'smooth'})">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Find a Donor
+          </button>
+        </div>
+        <div class="trust-badges">
+          <span><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="#22c55e"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg> Verified Donors</span>
+          <span><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="#3b82f6"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Instant Match</span>
+          <span><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="#f59e0b"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg> 100% Free</span>
+        </div>
+      </div>
+      <div class="hero-card-wrap animate-fade-in-right opacity-0-start delay-2">
+        <div class="hero-card">
+          <div><p class="card-section-label">Blood Groups Available</p><div class="blood-badges" id="blood-badges"></div></div>
+          <hr class="card-divider"/>
+          <div><p class="card-section-label">Organ Pledges</p><div class="organ-badges" id="organ-badges"></div></div>
+          <hr class="card-divider"/>
+          <div class="active-donors-bar">
+            <div class="donors-left">
+              <div class="avatar-stack">
+                <div class="avatar-circle red opacity-0-start animate-scale-in delay-8">JD</div>
+                <div class="avatar-circle blue opacity-0-start animate-scale-in delay-9">AS</div>
+                <div class="avatar-circle green opacity-0-start animate-scale-in delay-10">MK</div>
+                <div class="avatar-circle purple opacity-0-start animate-scale-in delay-11">RW</div>
+              </div>
+              <div class="donors-info"><p>4,200+ Active Donors</p><p>Ready to help right now</p></div>
+            </div>
+            <div class="live-indicator"><div class="live-dot"><span class="live-dot-ping"></span><span class="live-dot-solid"></span></div><span>Live</span></div>
+          </div>
+        </div>
+        <div class="float-badge-urgent opacity-0-start animate-scale-in delay-5">
+          <div class="float-icon red"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m5.231 13.481L15 17.25m-4.5-15H5.625c-.621 0-1.125.504-1.125 1.125v16.5c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9zm3.75 11.625a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg></div>
+          <div class="float-badge-text"><p>Urgent</p><p>O− Needed</p></div>
+          <div class="red-ping-dot"><span class="ping"></span><span class="solid"></span></div>
+        </div>
+        <div class="float-badge-matched opacity-0-start animate-scale-in delay-7">
+          <div class="float-icon green"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg></div>
+          <div class="float-badge-text"><p>Today</p><p>23 Matched</p></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- STATS -->
+  <section id="impact" class="stats-section">
+    <div class="stats-inner">
+      <div class="section-header"><p class="section-label">Our Impact</p><h2 class="section-title">Together, We're Making a Difference</h2></div>
+      <div class="stats-grid">
+        <div class="stat-card red reveal"><div class="stat-icon red"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><div class="stat-value">12K+</div><div class="stat-label">Lives Saved</div></div>
+        <div class="stat-card rose reveal" style="transition-delay:.12s"><div class="stat-icon rose"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m5.231 13.481L15 17.25m-4.5-15H5.625c-.621 0-1.125.504-1.125 1.125v16.5c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9zm3.75 11.625a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg></div><div class="stat-value">8.5K</div><div class="stat-label">Blood Donors</div></div>
+        <div class="stat-card blue reveal" style="transition-delay:.24s"><div class="stat-icon blue"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg></div><div class="stat-value">1.2K</div><div class="stat-label">Organ Pledges</div></div>
+        <div class="stat-card emerald reveal" style="transition-delay:.36s"><div class="stat-icon emerald"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg></div><div class="stat-value">150+</div><div class="stat-label">Hospitals</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTION SECTION -->
+  <section id="action-section" class="action-section">
+    <div class="action-inner">
+      <div class="action-header">
+        <h2>How can we help you today?</h2>
+        <div class="tab-switcher">
+          <button class="tab-btn active" id="tab-find" onclick="switchTab('find')">Find a Donor</button>
+          <button class="tab-btn" id="tab-donate" onclick="switchTab('donate')">Become a Donor</button>
+        </div>
+      </div>
+      <div class="tab-content active" id="content-find">
+        <div class="search-card">
+          <h2>🔍 Find a Donor</h2>
+          <form class="search-form" onsubmit="handleSearch(event)">
+            <div class="form-group"><label>Type</label><select id="searchType" onchange="updateSearchGroups()"><option value="blood">Blood</option><option value="organ">Organ</option></select></div>
+            <div class="form-group"><label>Group / Type</label><select id="searchGroup"><option value="">Any</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+            <div class="form-group"><label>Location</label><div class="location-input-wrap"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg><input type="text" id="searchLocation" placeholder="City name..."/></div></div>
+            <div class="search-btn-wrap"><button type="submit" class="btn-search"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Search</button></div>
+          </form>
+        </div>
+        <div class="search-results"><div class="no-results" id="noResults">No donors found matching your criteria. Try widening your search.</div><div class="results-grid" id="resultsGrid"></div></div>
+      </div>
+      <div class="tab-content" id="content-donate">
+        <div class="reg-card" id="regForm">
+          <div class="reg-header"><h2>❤️ Become a Donor</h2><p>Every donation counts. Start your journey here.</p></div>
+          <div class="progress-bar"><div class="progress-step active" id="prog-1"></div><div class="progress-step" id="prog-2"></div><div class="progress-step" id="prog-3"></div></div>
+          <div class="form-step active" id="step-1">
+            <label style="font-size:13px;font-weight:500;color:#374151;display:block;margin-bottom:8px">What do you want to donate?</label>
+            <div class="donation-type-grid">
+              <button type="button" class="donation-type-btn selected" id="typeBtnBlood" onclick="selectDonationType('blood')"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m5.231 13.481L15 17.25m-4.5-15H5.625c-.621 0-1.125.504-1.125 1.125v16.5c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9zm3.75 11.625a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg><span>Blood</span></button>
+              <button type="button" class="donation-type-btn" id="typeBtnOrgan" onclick="selectDonationType('organ')"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Organ</span></button>
+            </div>
+            <button class="btn-next" onclick="goToStep(2)" style="margin-top:20px">Next Step →</button>
+          </div>
+          <div class="form-step" id="step-2">
+            <div class="form-input-group"><label>Full Name</label><input type="text" id="regName" placeholder="Enter your name"/><p class="form-error" id="errName">Name is too short</p></div>
+            <div class="form-input-group"><label id="groupLabel">Blood Group</label><select id="regGroup"><option value="">Select Type</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select><p class="form-error" id="errGroup">Please select a type</p></div>
+            <div class="form-btn-row"><button type="button" class="btn-back" onclick="goToStep(1)">Back</button><button type="button" class="btn-next" onclick="goToStep(3)">Next Step →</button></div>
+          </div>
+          <div class="form-step" id="step-3">
+            <div class="form-input-group"><label>Location (City)</label><input type="text" id="regLocation" placeholder="e.g. New York"/><p class="form-error" id="errLocation">Location is required</p></div>
+            <div class="form-input-group"><label>Contact Number</label><input type="text" id="regContact" placeholder="Your phone number"/><p class="form-error" id="errContact">Valid contact is required</p></div>
+            <div class="form-btn-row"><button type="button" class="btn-back" onclick="goToStep(2)">Back</button><button type="button" class="btn-next" onclick="submitRegistration()">Submit Registration ✓</button></div>
+          </div>
+        </div>
+        <div class="success-card" id="successCard">
+          <svg class="success-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <h3>Registration Successful! 🎉</h3><p>Thank you for joining our mission to save lives.</p>
+          <button class="btn-register-another" onclick="resetRegistration()">Register Another</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how-it-works" class="how-section">
+    <div class="how-inner">
+      <div class="section-header"><p class="section-label">How It Works</p><h2 class="section-title">Simple Steps to Save a Life</h2><p class="section-subtitle">Connecting donors and patients should be as simple as a few clicks.</p></div>
+      <div class="how-grid">
+        <div class="how-card reveal"><div class="how-card-step">01</div><div class="how-card-icon red"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg></div><h3>Register Profile</h3><p>Quickly sign up as a blood or organ donor with your personal details, blood group, and location.</p></div>
+        <div class="how-card reveal" style="transition-delay:.15s"><div class="how-card-step">02</div><div class="how-card-icon blue"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><h3>Search & Match</h3><p>Those in need can search by specific requirements and find verified, available donors nearby.</p></div>
+        <div class="how-card reveal" style="transition-delay:.3s"><div class="how-card-step">03</div><div class="how-card-icon green"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg></div><h3>Instant Connection</h3><p>Get direct contact information and coordinate the life-saving donation immediately.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="cta-circle cta-circle-1"></div><div class="cta-circle cta-circle-2"></div><div class="cta-circle cta-circle-3"></div>
+    <div class="cta-inner">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <h2>Every Drop Counts.<br/>Every Organ Matters.</h2>
+      <p>Join thousands of verified donors who are ready to save lives at a moment's notice.</p>
+      <button class="btn-cta" onclick="switchTab('donate');document.getElementById('action-section').scrollIntoView({behavior:'smooth'})">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        Register Now — It's Free
+      </button>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo-group"><div class="logo-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><div class="logo-text"><h1 style="color:white">LIFE<span>CONNECT</span></h1><p>Blood & Organ Registry</p></div></div>
+          <p>Empowering communities to save lives through seamless connection between donors and those in urgent medical need.</p>
+          <div class="social-links"><a href="#" class="social-link">f</a><a href="#" class="social-link">𝕏</a><a href="#" class="social-link">in</a></div>
+        </div>
+        <div class="footer-col"><h4>Navigation</h4><ul><li><a href="#">Home</a></li><li><a href="#how-it-works">How It Works</a></li><li><a href="#impact">Our Impact</a></li><li><a href="#action-section">Get Started</a></li></ul></div>
+        <div class="footer-col"><h4>Emergency</h4><ul>
+          <li><a href="tel:911"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg> Call Emergency</a></li>
+          <li><a href="#"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg> Hospital Partners</a></li>
+          <li><a href="#">Blood Banks</a></li><li><a href="#">FAQ</a></li>
+        </ul></div>
+      </div>
+      <div class="footer-bottom"><p>© 2025 LifeConnect Social Impact Initiative. All rights reserved.</p><div class="footer-bottom-links"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a></div></div>
+    </div>
+  </footer>
+
+  <script>
+    const donors=[
+      {id:'1',name:'John Doe',type:'donor',donationType:'blood',group:'A+',location:'New York',contact:'123-456-7890',status:'available'},
+      {id:'2',name:'Jane Smith',type:'donor',donationType:'blood',group:'O-',location:'Los Angeles',contact:'987-654-3210',status:'available'},
+      {id:'3',name:'Bob Wilson',type:'donor',donationType:'organ',group:'Kidney',location:'Chicago',contact:'555-0199',status:'available'},
+      {id:'4',name:'Sarah Johnson',type:'donor',donationType:'blood',group:'B+',location:'Houston',contact:'555-0234',status:'available'},
+      {id:'5',name:'Michael Chen',type:'donor',donationType:'blood',group:'AB+',location:'New York',contact:'555-0567',status:'available'},
+      {id:'6',name:'Emily Davis',type:'donor',donationType:'organ',group:'Liver',location:'Boston',contact:'555-0891',status:'available'},
+      {id:'7',name:'David Martinez',type:'donor',donationType:'blood',group:'O+',location:'Chicago',contact:'555-0345',status:'available'},
+      {id:'8',name:'Lisa Anderson',type:'donor',donationType:'blood',group:'A-',location:'San Francisco',contact:'555-0678',status:'available'},
+      {id:'9',name:'James Taylor',type:'donor',donationType:'organ',group:'Cornea',location:'Dallas',contact:'555-0912',status:'available'},
+      {id:'10',name:'Rachel Green',type:'donor',donationType:'blood',group:'B-',location:'Los Angeles',contact:'555-0147',status:'available'},
+      {id:'11',name:'Chris Patel',type:'donor',donationType:'organ',group:'Heart',location:'New York',contact:'555-0258',status:'available'},
+      {id:'12',name:'Amanda White',type:'donor',donationType:'blood',group:'AB-',location:'Miami',contact:'555-0369',status:'available'}
+    ];
+    const bloodGroups=['A+','A-','B+','B-','AB+','AB-','O+','O-'];
+    const organs=['Kidney','Liver','Heart','Cornea','Lungs'];
+    let loggedInUser=null;
+
+    // AUTH
+    function openAuth(tab){
+      document.getElementById('authOverlay').classList.add('show');
+      switchAuthTab(tab||'login');
+      document.body.style.overflow='hidden';
+    }
+    function closeAuth(){
+      document.getElementById('authOverlay').classList.remove('show');
+      document.body.style.overflow='';
+      document.querySelectorAll('.auth-error').forEach(e=>e.classList.remove('show'));
+    }
+    function switchAuthTab(tab){
+      const lTab=document.getElementById('authTabLogin'),rTab=document.getElementById('authTabRegister');
+      const lForm=document.getElementById('authLoginForm'),rForm=document.getElementById('authRegisterForm');
+      const hText=document.getElementById('authHeaderText');
+      document.querySelectorAll('.auth-error').forEach(e=>{e.classList.remove('show');e.style.display='none'});
+      if(tab==='login'){
+        lTab.classList.add('active');rTab.classList.remove('active');
+        lForm.classList.add('active');rForm.classList.remove('active');
+        hText.textContent='Login to your LifeConnect account';
+      }else{
+        rTab.classList.add('active');lTab.classList.remove('active');
+        rForm.classList.add('active');lForm.classList.remove('active');
+        hText.textContent='Create your LifeConnect account';
+      }
+    }
+    function togglePw(id,btn){
+      const input=document.getElementById(id);
+      if(input.type==='password'){input.type='text';btn.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/></svg>'}
+      else{input.type='password';btn.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>'}
+    }
+    function validateEmail(e){return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
+    function showErr(id){const el=document.getElementById(id);el.style.display='block';el.classList.add('show')}
+    function handleLogin(){
+      document.querySelectorAll('.auth-error').forEach(e=>{e.classList.remove('show');e.style.display='none'});
+      const email=document.getElementById('loginEmail').value.trim();
+      const pw=document.getElementById('loginPassword').value;
+      let ok=true;
+      if(!validateEmail(email)){showErr('errLoginEmail');ok=false}
+      if(pw.length<6){showErr('errLoginPw');ok=false}
+      if(!ok)return;
+      loggedInUser={name:email.split('@')[0],email};
+      updateNavAuth();closeAuth();
+    }
+    function handleRegister(){
+      document.querySelectorAll('.auth-error').forEach(e=>{e.classList.remove('show');e.style.display='none'});
+      const name=document.getElementById('regAuthName').value.trim();
+      const email=document.getElementById('regAuthEmail').value.trim();
+      const pw=document.getElementById('regAuthPw').value;
+      const confirmPw=document.getElementById('regAuthConfirmPw').value;
+      let ok=true;
+      if(name.length<2){showErr('errRegName');ok=false}
+      if(!validateEmail(email)){showErr('errRegEmail');ok=false}
+      if(pw.length<6){showErr('errRegPw');ok=false}
+      if(pw!==confirmPw){showErr('errRegConfirmPw');ok=false}
+      if(!ok)return;
+      loggedInUser={name,email};
+      updateNavAuth();closeAuth();
+    }
+    function updateNavAuth(){
+      const area=document.getElementById('navAuthArea');
+      if(loggedInUser){
+        const initials=loggedInUser.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+        area.innerHTML=`<div class="user-badge" onclick="handleLogout()"><div class="user-avatar">${initials}</div><span>${loggedInUser.name}</span><svg class="logout-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg></div>`;
+      }else{
+        area.innerHTML=`<button class="btn-nav-login" onclick="openAuth('login')"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg> Login</button>`;
+      }
+    }
+    function handleLogout(){loggedInUser=null;updateNavAuth()}
+
+    // BADGES
+    function initBadges(){
+      const bc=document.getElementById('blood-badges'),oc=document.getElementById('organ-badges');
+      bloodGroups.forEach((bg,i)=>{const s=document.createElement('span');let c='blood-badge opacity-0-start animate-scale-in';if(bg==='O-')c+=' highlight';else if(bg==='A+')c+=' soft';s.className=c;s.style.animationDelay=(0.3+i*.07)+'s';s.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m5.231 13.481L15 17.25m-4.5-15H5.625c-.621 0-1.125.504-1.125 1.125v16.5c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9zm3.75 11.625a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>'+bg;bc.appendChild(s)});
+      organs.forEach((org,i)=>{const s=document.createElement('span');let c='organ-badge opacity-0-start animate-scale-in';if(org==='Kidney')c+=' soft-blue';s.className=c;s.style.animationDelay=(0.6+i*.08)+'s';s.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'+org;oc.appendChild(s)});
+    }
+
+    // TABS
+    function switchTab(tab){
+      const fb=document.getElementById('tab-find'),db=document.getElementById('tab-donate');
+      const fc=document.getElementById('content-find'),dc=document.getElementById('content-donate');
+      if(tab==='find'){fb.classList.add('active');db.classList.remove('active');fc.classList.add('active');dc.classList.remove('active')}
+      else{db.classList.add('active');fb.classList.remove('active');dc.classList.add('active');fc.classList.remove('active')}
+    }
+
+    // SEARCH
+    function updateSearchGroups(){const t=document.getElementById('searchType').value,g=document.getElementById('searchGroup');g.innerHTML='<option value="">Any</option>';(t==='blood'?bloodGroups:organs).forEach(o=>{const opt=document.createElement('option');opt.value=o;opt.textContent=o;g.appendChild(opt)})}
+    function handleSearch(e){
+      e.preventDefault();const t=document.getElementById('searchType').value,g=document.getElementById('searchGroup').value,l=document.getElementById('searchLocation').value.trim().toLowerCase();
+      const res=donors.filter(d=>d.type==='donor'&&d.donationType===t&&(g===''||d.group===g)&&(l===''||d.location.toLowerCase().includes(l)));
+      const grid=document.getElementById('resultsGrid'),nr=document.getElementById('noResults');grid.innerHTML='';
+      if(!res.length){nr.style.display='block';return}nr.style.display='none';
+      res.forEach((u,i)=>{const c=document.createElement('div');c.className='result-card';c.style.animationDelay=(i*.1)+'s';const ib=u.donationType==='blood';
+        c.innerHTML=`<div class="result-left"><div class="result-type-icon ${ib?'blood':'organ'}">${ib?'<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m5.231 13.481L15 17.25m-4.5-15H5.625c-.621 0-1.125.504-1.125 1.125v16.5c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9zm3.75 11.625a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>':'<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'}</div><div><div class="result-name">${u.name}</div><div class="result-location"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg> ${u.location}</div><span class="result-group">${u.group} Donor</span></div></div><a href="tel:${u.contact}" class="btn-call"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg></a>`;
+        grid.appendChild(c)});
+    }
+
+    // DONOR REG
+    let currentStep=1,selectedDonationType='blood';
+    function selectDonationType(t){selectedDonationType=t;const b=document.getElementById('typeBtnBlood'),o=document.getElementById('typeBtnOrgan');if(t==='blood'){b.classList.add('selected');o.classList.remove('selected')}else{o.classList.add('selected');b.classList.remove('selected')}}
+    function updateGroupOptions(){const g=document.getElementById('regGroup'),l=document.getElementById('groupLabel');g.innerHTML='<option value="">Select Type</option>';if(selectedDonationType==='blood'){l.textContent='Blood Group';bloodGroups.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;g.appendChild(o)})}else{l.textContent='Organ Type';organs.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;g.appendChild(o)})}}
+    function goToStep(s){
+      document.querySelectorAll('.form-error').forEach(e=>e.style.display='none');
+      if(s>currentStep&&currentStep===2){const n=document.getElementById('regName').value.trim(),g=document.getElementById('regGroup').value;let v=true;if(n.length<2){document.getElementById('errName').style.display='block';v=false}if(!g){document.getElementById('errGroup').style.display='block';v=false}if(!v)return}
+      if(s===2)updateGroupOptions();currentStep=s;
+      for(let i=1;i<=3;i++){document.getElementById('prog-'+i).classList.toggle('active',i<=s);document.getElementById('step-'+i).classList.toggle('active',i===s)}
+    }
+    function submitRegistration(){
+      document.querySelectorAll('.form-error').forEach(e=>e.style.display='none');
+      const loc=document.getElementById('regLocation').value.trim(),con=document.getElementById('regContact').value.trim();let v=true;
+      if(loc.length<2){document.getElementById('errLocation').style.display='block';v=false}
+      if(con.length<5){document.getElementById('errContact').style.display='block';v=false}
+      if(!v)return;
+      donors.push({id:Math.random().toString(36).substr(2,9),name:document.getElementById('regName').value.trim(),type:'donor',donationType:selectedDonationType,group:document.getElementById('regGroup').value,location:loc,contact:con,status:'available'});
+      document.getElementById('regForm').style.display='none';document.getElementById('successCard').classList.add('show');document.getElementById('successCard').style.display='block';
+    }
+    function resetRegistration(){
+      document.getElementById('successCard').classList.remove('show');document.getElementById('successCard').style.display='none';document.getElementById('regForm').style.display='block';
+      currentStep=1;selectedDonationType='blood';['regName','regGroup','regLocation','regContact'].forEach(id=>document.getElementById(id).value='');
+      document.getElementById('typeBtnBlood').classList.add('selected');document.getElementById('typeBtnOrgan').classList.remove('selected');goToStep(1);
+    }
+
+    // REVEAL
+    function initReveal(){const o=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');o.unobserve(e.target)}})},{threshold:.15});document.querySelectorAll('.reveal').forEach(el=>o.observe(el))}
+
+    // COUNTERS
+    function animateCounters(){const o=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const el=e.target,t=el.getAttribute('data-target'),sx=el.getAttribute('data-suffix')||'',nt=parseFloat(t),dur=1500,st=performance.now();function up(ct){const p=Math.min((ct-st)/dur,1),ea=1-Math.pow(1-p,3);el.textContent=(t.includes('.')?(ea*nt).toFixed(1):Math.floor(ea*nt))+sx;if(p<1)requestAnimationFrame(up);else el.textContent=t+sx}requestAnimationFrame(up);o.unobserve(el)}})},{threshold:.5});
+      document.querySelectorAll('.stat-value').forEach(el=>{const m=el.textContent.match(/^([\d.]+)(.*)$/);if(m){el.setAttribute('data-target',m[1]);el.setAttribute('data-suffix',m[2]);el.textContent='0'+m[2]}o.observe(el)})}
+
+    document.addEventListener('DOMContentLoaded',()=>{initBadges();initReveal();animateCounters()});
+  </script>
+
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
