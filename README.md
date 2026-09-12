@@ -9,10 +9,12 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06B6D4?style=flat-square&logo=tailwindcss)](https://tailwindcss.com/)
 [![Zustand](https://img.shields.io/badge/Zustand-State-orange?style=flat-square)](https://zustand-demo.pmnd.rs/)
 [![Framer Motion](https://img.shields.io/badge/Framer-Motion-0055FF?style=flat-square&logo=framer)](https://www.framer.com/motion/)
-[![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000000?style=flat-square&logo=vercel)](https://vercel.com)
+[![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000000?style=flat-square&logo=vercel)](https://blood-and-organ-donor-webpage.vercel.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
 > A modern, real-time platform bridging the gap between blood/organ donors and those in urgent medical need — built with a strong social-impact mission.
+
+### 🌐 Live Demo: [blood-and-organ-donor-webpage.vercel.app](https://blood-and-organ-donor-webpage.vercel.app/)
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/TAYAB-HUB/blood-and-organ-donor-webpage)
 
@@ -21,6 +23,7 @@
 ---
 
 ## 📋 Table of Contents
+- [🌐 Live Demo](#-live-demo)
 - [✨ Features](#-features)
 - [🧱 Tech Stack](#-tech-stack)
 - [📁 Project Structure](#-project-structure)
@@ -32,6 +35,13 @@
 - [🛣️ Roadmap](#️-roadmap)
 - [🤝 Contributing](#-contributing)
 - [📄 License](#-license)
+
+---
+
+## 🌐 Live Demo
+
+Experience the live application deployed on Vercel:
+🔗 **[https://blood-and-organ-donor-webpage.vercel.app/](https://blood-and-organ-donor-webpage.vercel.app/)**
 
 ---
 
