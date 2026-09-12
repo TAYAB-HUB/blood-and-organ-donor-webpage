@@ -4,14 +4,17 @@
 
 ### *Your Small Act. Their New Beginning.*
 
-[![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react)](https://reactjs.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react)](https://reactjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06B6D4?style=flat-square&logo=tailwindcss)](https://tailwindcss.com/)
 [![Zustand](https://img.shields.io/badge/Zustand-State-orange?style=flat-square)](https://zustand-demo.pmnd.rs/)
 [![Framer Motion](https://img.shields.io/badge/Framer-Motion-0055FF?style=flat-square&logo=framer)](https://www.framer.com/motion/)
+[![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000000?style=flat-square&logo=vercel)](https://vercel.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
 > A modern, real-time platform bridging the gap between blood/organ donors and those in urgent medical need — built with a strong social-impact mission.
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/TAYAB-HUB/blood-and-organ-donor-webpage)
 
 </div>
 
@@ -22,6 +25,7 @@
 - [🧱 Tech Stack](#-tech-stack)
 - [📁 Project Structure](#-project-structure)
 - [🚀 Getting Started](#-getting-started)
+- [☁️ Deploy to Vercel](#️-deploy-to-vercel)
 - [⚙️ How It Works](#️-how-it-works)
 - [🗂️ State Management](#️-state-management)
 - [🔍 Search Logic](#-search-logic)
@@ -49,7 +53,7 @@
 ## 🧱 Tech Stack
 
 ```
-Frontend Framework  →  React 18 + TypeScript
+Frontend Framework  →  React 19 + TypeScript
 Styling             →  Tailwind CSS v4
 Animations          →  Framer Motion
 State Management    →  Zustand
@@ -65,7 +69,7 @@ Utility             →  clsx + tailwind-merge
 ## 📁 Project Structure
 
 ```
-lifeconnect/
+blood-and-organ-donor-webpage/
 │
 ├── public/
 ├── src/
@@ -73,18 +77,18 @@ lifeconnect/
 │   │   ├── RegistrationForm.tsx   # 3-step donor registration form
 │   │   └── SearchSection.tsx      # Donor search UI + results grid
 │   │
-│   ├── store.ts                   # Zustand global state + search logic
-│   ├── utils/
-│   │   └── cn.ts                  # Tailwind class merge utility
-│   │
-│   ├── App.tsx                    # Root layout: Nav, Hero, Stats, Footer
+│   ├── page/                      # Page-level components
+│   ├── utils/                     # Utility functions
+│   ├── store.ts                   # Zustand state management
+│   ├── App.tsx                    # Root component + routing
 │   ├── main.tsx                   # React entry point
-│   └── index.css                  # Tailwind base import
+│   └── index.css                  # Global styles (Tailwind)
 │
-├── package.json
-├── tsconfig.json
+├── index.html
 ├── vite.config.ts
-└── README.md
+├── vercel.json                    # Vercel SPA routing config
+├── tsconfig.json
+└── package.json
 ```
 
 ---
@@ -92,131 +96,120 @@ lifeconnect/
 ## 🚀 Getting Started
 
 ### Prerequisites
-- [Node.js](https://nodejs.org/) `v18+`
-- npm or yarn
+- **Node.js** v18+ and **npm**
 
 ### Installation
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/your-username/lifeconnect.git
+git clone https://github.com/TAYAB-HUB/blood-and-organ-donor-webpage.git
+cd blood-and-organ-donor-webpage
 
-# 2. Navigate into the directory
-cd lifeconnect
-
-# 3. Install dependencies
+# 2. Install dependencies
 npm install
 
-# 4. Start the dev server
+# 3. Start the development server
 npm run dev
 ```
 
-App runs at **`http://localhost:5173`** 🎉
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-### Production Build
+### Build for Production
 
 ```bash
 npm run build
 ```
 
-Output goes to `/dist` — deploy to Vercel, Netlify, or any static host.
+The optimized output will be in the `dist/` folder.
+
+---
+
+## ☁️ Deploy to Vercel
+
+### Option 1 — One-Click Deploy (Easiest)
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/TAYAB-HUB/blood-and-organ-donor-webpage)
+
+### Option 2 — Import from GitHub
+
+1. Go to [vercel.com/new](https://vercel.com/new)
+2. Click **"Add New Project"** → **"Import Git Repository"**
+3. Select `TAYAB-HUB/blood-and-organ-donor-webpage`
+4. Vercel auto-detects **Vite** — the settings will be:
+   - **Framework Preset:** Vite
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+5. Click **Deploy** 🚀
+
+> **Note:** The `vercel.json` in this repo already handles client-side React Router routing — no extra configuration needed!
+
+### Option 3 — Vercel CLI
+
+```bash
+npm install -g vercel
+vercel login
+vercel
+```
 
 ---
 
 ## ⚙️ How It Works
 
-```
-┌─────────────────┐     ┌──────────────────┐     ┌──────────────────────┐
-│  1. REGISTER    │────▶│   2. SEARCH       │────▶│  3. CONNECT          │
-│                 │     │                  │     │                      │
-│ Donor fills in  │     │ Patient filters  │     │ Direct phone call    │
-│ 3-step form →   │     │ by type, group   │     │ to matched donor     │
-│ stored in state │     │ and city         │     │ via tel: link        │
-└─────────────────┘     └──────────────────┘     └──────────────────────┘
-```
-
-### Registration Steps
-
-| Step | Fields |
-|---|---|
-| Step 1 | Donation Type — `Blood` or `Organ` |
-| Step 2 | Full Name + Blood Group / Organ Type |
-| Step 3 | City + Contact Number |
+1. **Register** as a donor → fill out the 3-step form (personal info → blood/organ type → contact details)
+2. **Submit** → donor is added to the in-memory Zustand store
+3. **Search** → filter by donor type, blood group, or city to find matching donors
+4. **Connect** → view contact info of matched donors
 
 ---
 
 ## 🗂️ State Management
 
-Powered by **Zustand** — lightweight, zero-boilerplate global state.
+The app uses **Zustand** for lightweight, reactive global state:
 
-```ts
-interface User {
-  id: string;
-  name: string;
-  type: 'donor' | 'requester';
-  donationType: 'blood' | 'organ';
-  group?: string;        // e.g. "A+", "O-", "Kidney"
-  location: string;
-  contact: string;
-  status: 'available' | 'busy';
-}
-```
-
-Pre-seeded with **12 sample donors** across multiple cities so search works immediately on first run.
+- `donors[]` — list of all registered donors
+- `addDonor(donor)` — registers a new donor
+- `searchDonors(filters)` — returns filtered donor results
 
 ---
 
 ## 🔍 Search Logic
 
-```ts
-searchUsers: (type, group, location) =>
-  users.filter(u =>
-    u.type === 'donor' &&
-    u.donationType === type &&
-    (group === '' || u.group === group) &&
-    (location === '' || u.location.toLowerCase().includes(location.toLowerCase()))
-  )
-```
-
-- **Type** — required (`blood` or `organ`)
-- **Group** — optional, blank returns all
-- **Location** — case-insensitive partial match (`"new"` → `"New York"`)
+Donors can be filtered by:
+- **Type:** Blood / Organ
+- **Blood Group:** A+, A−, B+, B−, AB+, AB−, O+, O−
+- **Organ:** Kidney, Liver, Heart, Cornea, Lungs
+- **City:** Free-text city search
 
 ---
 
 ## 🛣️ Roadmap
 
-- [ ] 🔐 User Authentication (JWT / OAuth)
-- [ ] 🗺️ Map-based location picker
-- [ ] 🔔 Real-time push notifications for urgent requests
-- [ ] 📊 Admin dashboard for hospital partners
-- [ ] 🌐 Multi-language support (i18n)
-- [ ] 📱 React Native mobile app
-- [ ] 🏥 Hospital & blood bank API integration
-- [ ] 🤖 AI-powered compatibility matching
+- [ ] 🔐 Firebase Authentication (donor login)
+- [ ] 🗄️ Persistent database (Firestore / Supabase)
+- [ ] 📧 Email notification to matched donors
+- [ ] 📍 Location-based donor map
+- [ ] 🌐 Multi-language support
 
 ---
 
 ## 🤝 Contributing
 
-```bash
-# Fork → branch → commit → push → PR
+Contributions are welcome! Please:
 
-git checkout -b feature/your-feature-name
-git commit -m "feat: your feature description"
-git push origin feature/your-feature-name
-```
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/my-feature`
+3. Commit your changes: `git commit -m "Add my feature"`
+4. Push to the branch: `git push origin feature/my-feature`
+5. Open a Pull Request
 
 ---
 
 ## 📄 License
 
-MIT License — see [LICENSE](LICENSE) for details.
+This project is licensed under the [MIT License](LICENSE).
 
 ---
 
 <div align="center">
-
-Made with ❤️ to save lives. **Give it a ⭐ if it helped you!**
-
+Made with ❤️ for saving lives · <a href="https://github.com/TAYAB-HUB">TAYAB-HUB</a>
 </div>
